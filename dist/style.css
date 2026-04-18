@@ -1,0 +1,12 @@
+.omv-panel { display:flex; flex-direction:column; gap:12px; padding:12px; }
+.omv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.omv-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.omv-field { display:flex; flex-direction:column; gap:6px; }
+.omv-field input, .omv-field select, .omv-field textarea { width:100%; }
+.omv-status { font-size:0.95em; opacity:0.9; }
+.omv-audio { width:100%; }
+.omv-section { border:1px solid rgba(127,127,127,.25); border-radius:8px; padding:12px; }
+.omv-section h3, .omv-section h4 { margin:0 0 10px 0; }
+.omv-clone-row { border:1px solid rgba(127,127,127,.2); border-radius:8px; padding:10px; margin:8px 0; }
+.omv-note { opacity:0.85; font-size:0.95em; }
+code { word-break: break-all; }

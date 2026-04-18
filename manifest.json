@@ -1,0 +1,14 @@
+{
+  "display_name": "OmniVoice TTS",
+  "loading_order": 10,
+  "requires": [],
+  "optional": [],
+  "dependencies": [],
+  "js": "dist/index.js",
+  "css": "dist/style.css",
+  "author": "Perplexity",
+  "version": "0.1.0",
+  "homePage": "https://github.com/diogod2r/OmniVoice-FastAPI",
+  "auto_update": false,
+  "minimum_client_version": "1.12.0"
+}

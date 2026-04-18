@@ -1,0 +1,34 @@
+# OmniVoice TTS Provider for SillyTavern
+
+## disclaimers
+
+* this is mostly AI code I hacked together in an afternoon. While I'm comfortable working on back-end stuff in Python or C#, I don't do JavaScript
+* I am completely blind and use a screen reader; the interface looks however the AI decided it should look
+
+This extension registers **OmniVoice** as a TTS provider inside SillyTavern's built-in TTS extension so it can be used for:
+- character voice maps,
+- automatic narration of new character messages,
+- the narrate button next to character messages,
+- manual test generation,
+- voice design and voice cloning utilities.
+
+## Install
+1. Extract this folder into `SillyTavern/public/scripts/extensions/third-party/omnivoice-sillytavern-extension`
+2. Reload SillyTavern.
+3. Open **Extensions > TTS**.
+4. Select **OmniVoice** as the TTS provider. You must have the following program configured: https://github.com/diogod2r/OmniVoice-FastAPI
+5. Configure the base URL and advanced options.
+6. Refresh voices and assign them in the voice map.
+
+## Notes
+- This extension registers a provider via SillyTavern's TTS extension API.
+- It exposes OmniVoice presets and also allows free-form instruct strings.
+- Voice cloning and voice design tools are included in the provider settings panel for generating and testing voices.
+## issues
+
+new voices don't show up unless you:
+* press refresh voices
+* press reload
+* force refresh the page with control+f5
+
+Why? Who knows! PR's are accepted!

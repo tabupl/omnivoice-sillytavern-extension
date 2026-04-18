@@ -1,0 +1,10 @@
+{
+  "name": "sillytavern-omnivoice-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p dist && cp src/index.js dist/index.js && cp src/style.css dist/style.css",
+    "zip": "cd .. && zip -r omnivoice-sillytavern-extension.zip omnivoice-sillytavern-extension"
+  }
+}

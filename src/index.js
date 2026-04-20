@@ -203,17 +203,43 @@ function renderSavedClones() {
     host.innerHTML = '<div>No saved cloned voices yet.</div>';
     return;
   }
-  host.innerHTML = clones.map((clone, index) => `
-    <div class="omv-clone-row" data-index="${index}">
-      <strong>${clone.name}</strong>
-      <div>Voice ID: <code>${clone.voice_id}</code></div>
-      <div>Language: ${clone.languageId || 'auto'}</div>
-      <div class="omv-actions">
-        <button type="button" class="menu_button omv-preview-clone" data-voice-id="${clone.voice_id}">Preview</button>
-        <button type="button" class="menu_button omv-delete-clone" data-voice-id="${clone.voice_id}">Delete</button>
-      </div>
-    </div>
-  `).join('');
+  host.replaceChildren();
+  clones.forEach((clone, index) => {
+    const row = document.createElement('div');
+    row.className = 'omv-clone-row';
+    row.dataset.index = String(index);
+
+    const title = document.createElement('strong');
+    title.textContent = clone.name;
+
+    const voiceLine = document.createElement('div');
+    voiceLine.append('Voice ID: ');
+    const voiceCode = document.createElement('code');
+    voiceCode.textContent = clone.voice_id;
+    voiceLine.append(voiceCode);
+
+    const langLine = document.createElement('div');
+    langLine.textContent = `Language: ${clone.languageId || 'auto'}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'omv-actions';
+
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'menu_button omv-preview-clone';
+    previewBtn.dataset.voiceId = clone.voice_id;
+    previewBtn.textContent = 'Preview';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'menu_button omv-delete-clone';
+    deleteBtn.dataset.voiceId = clone.voice_id;
+    deleteBtn.textContent = 'Delete';
+
+    actions.append(previewBtn, deleteBtn);
+    row.append(title, voiceLine, langLine, actions);
+    host.append(row);
+  });
 
   host.querySelectorAll('.omv-preview-clone').forEach(btn => btn.addEventListener('click', async (e) => {
     const voiceId = e.currentTarget.dataset.voiceId;

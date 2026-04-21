@@ -251,6 +251,7 @@ function createCloneRow(clone, index) {
   const row = document.createElement('div');
   row.className = 'omv-clone-row';
   row.dataset.index = String(index);
+  row.setAttribute('role', 'listitem');
 
   const title = document.createElement('strong');
   title.textContent = clone.name;
@@ -272,12 +273,14 @@ function createCloneRow(clone, index) {
   previewBtn.className = 'menu_button omv-preview-clone';
   previewBtn.dataset.voiceId = clone.voice_id;
   previewBtn.textContent = 'Preview';
+  previewBtn.setAttribute('aria-label', `Preview saved clone ${clone.name}`);
 
   const deleteBtn = document.createElement('button');
   deleteBtn.type = 'button';
   deleteBtn.className = 'menu_button omv-delete-clone';
   deleteBtn.dataset.voiceId = clone.voice_id;
   deleteBtn.textContent = 'Delete';
+  deleteBtn.setAttribute('aria-label', `Delete saved clone ${clone.name}`);
 
   actions.append(previewBtn, deleteBtn);
   row.append(title, voiceLine, langLine, actions);
@@ -287,6 +290,7 @@ function createCloneRow(clone, index) {
 function renderSavedClones(ui = getUi()) {
   const host = ui.savedClones;
   if (!host) return;
+  host.setAttribute('role', 'list');
   const clones = currentSettings().savedClones || [];
   if (!clones.length) {
     host.innerHTML = '<div>No saved cloned voices yet.</div>';
@@ -369,7 +373,7 @@ class OmniVoiceProvider {
 
         <div class="omv-section">
           <h4>Saved cloned voices</h4>
-          <div id="omv_savedClones"></div>
+          <div id="omv_savedClones" aria-live="polite" aria-atomic="false"></div>
           <div class="omv-note">Saved clones become selectable voices for character voice mapping after you refresh voices.</div>
         </div>
 
@@ -394,8 +398,8 @@ class OmniVoiceProvider {
         </div>
 
         <div class="omv-section">
-          <div id="omv_status">Ready.</div>
-          <audio id="omv_audio" controls class="omv-audio"></audio>
+          <div id="omv_status" role="status" aria-live="polite" aria-atomic="true">Ready.</div>
+          <audio id="omv_audio" controls class="omv-audio" aria-label="Generated audio preview"></audio>
           <div class="omv-actions"><a id="omv_download" class="menu_button" href="#">Download audio</a></div>
         </div>
       </div>`;

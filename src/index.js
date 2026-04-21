@@ -27,32 +27,60 @@ const defaults = {
   savedClones: []
 };
 
+let bootstrapSettings = null;
+let ttsModule = null;
+
 function stContext() {
   return globalThis.SillyTavern?.getContext?.() || globalThis.getContext?.() || {};
 }
 
+function ensureSettingsShape(settings = {}) {
+  const merged = Object.assign({}, defaults, settings || {});
+  if (!Array.isArray(merged.savedClones)) merged.savedClones = [];
+  return merged;
+}
+
+function legacySettings() {
+  const legacy = stContext()?.extensionSettings?.[EXT_ID];
+  if (!legacy || typeof legacy !== 'object') return null;
+  return ensureSettingsShape(legacy);
+}
+
+function activeProvider() {
+  return globalThis.__omniVoiceProviderInstance || null;
+}
+
 function extSettings() {
-  const ctx = stContext();
-  ctx.extensionSettings = ctx.extensionSettings || {};
-  ctx.extensionSettings[EXT_ID] = Object.assign({}, defaults, ctx.extensionSettings[EXT_ID] || {});
-  if (!Array.isArray(ctx.extensionSettings[EXT_ID].savedClones)) ctx.extensionSettings[EXT_ID].savedClones = [];
-  return ctx.extensionSettings[EXT_ID];
+  const provider = activeProvider();
+  if (provider?.settings) {
+    provider.settings = ensureSettingsShape(provider.settings);
+    return provider.settings;
+  }
+  if (!bootstrapSettings) bootstrapSettings = legacySettings() || ensureSettingsShape();
+  return bootstrapSettings;
+}
+
+async function getTtsModule() {
+  if (!ttsModule) ttsModule = await import('/scripts/extensions/tts/index.js');
+  return ttsModule;
 }
 
 async function persist() {
+  const provider = activeProvider();
+  if (provider?.settings) {
+    provider.settings = ensureSettingsShape(provider.settings);
+    bootstrapSettings = provider.settings;
+  } else {
+    bootstrapSettings = ensureSettingsShape(extSettings());
+  }
+
+  const mod = await getTtsModule();
+  if (provider?.settings && typeof mod.saveTtsProviderSettings === 'function') {
+    mod.saveTtsProviderSettings();
+    return;
+  }
+
   const ctx = stContext();
-  const current = extSettings();
-  if (globalThis.__omniVoiceProviderInstance?.settings) {
-    Object.assign(current, globalThis.__omniVoiceProviderInstance.settings);
-  }
-  ctx.extensionSettings = ctx.extensionSettings || {};
-  ctx.extensionSettings[EXT_ID] = current;
-  if (typeof ctx.saveTtsProviderSettings === 'function') {
-    try { await ctx.saveTtsProviderSettings(); } catch {}
-  }
-  if (typeof ctx.saveSettings === 'function') {
-    try { await ctx.saveSettings(); } catch {}
-  }
   if (typeof ctx.saveSettingsDebounced === 'function') {
     await ctx.saveSettingsDebounced();
   }
@@ -274,8 +302,7 @@ class OmniVoiceProvider {
   voices = [];
 
   constructor() {
-    this.settings = extSettings();
-    Object.assign(this.settings, extSettings());
+    this.settings = ensureSettingsShape(extSettings());
   }
 
   get settingsHtml() {
@@ -349,14 +376,14 @@ class OmniVoiceProvider {
   }
 
   async loadSettings(settings) {
-    this.settings = Object.assign(extSettings(), this.settings || {}, settings || {});
-    if (!Array.isArray(this.settings.savedClones)) this.settings.savedClones = [];
-    Object.assign(extSettings(), this.settings);
+    this.settings = ensureSettingsShape(Object.assign({}, legacySettings() || {}, this.settings || {}, settings || {}));
+    bootstrapSettings = this.settings;
     await persist();
   }
 
   async onSettingsChange() {
-    Object.assign(extSettings(), this.settings || {});
+    this.settings = ensureSettingsShape(this.settings || {});
+    bootstrapSettings = this.settings;
     await persist();
   }
 
@@ -603,7 +630,7 @@ async function wireProviderUi() {
 }
 
 async function register() {
-  const mod = await import('/scripts/extensions/tts/index.js');
+  const mod = await getTtsModule();
   const registerTtsProvider = mod.registerTtsProvider;
   if (typeof registerTtsProvider !== 'function') throw new Error('registerTtsProvider not available');
   const ProviderClass = class extends OmniVoiceProvider {
